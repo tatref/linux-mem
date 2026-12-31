@@ -14,6 +14,7 @@ pub mod messages {
         path::PathBuf,
     };
 
+    use image::EncodableLayout;
     use procfs_core::{PhysicalMemoryMap, PhysicalPageFlags, process::Pfn};
     use serde::{Deserialize, Serialize};
 
@@ -29,16 +30,20 @@ pub mod messages {
         pub fn send(&self, socket: &mut TcpStream) -> Result<usize, Box<dyn std::error::Error>> {
             let buf = rmp_serde::to_vec(&self)?;
 
-            //let buf = bincode::serialize(&self)?;
-            //dbg!(buf.len());
+            use flate2::Compression;
+            use flate2::write::ZlibEncoder;
+            let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+            encoder.write_all(&buf)?;
+            let compressed = encoder.finish()?;
 
-            //let mut buf = Vec::new();
-            //ciborium::into_writer(&self, &mut buf).unwrap();
-            //dbg!(buf.len());
+            //let uncompressed_size = buf.len();
+            //let compressed_size = compressed.len();
+            //dbg!(uncompressed_size);
+            //dbg!(compressed_size);
 
-            let size = (buf.len() as u64).to_le_bytes();
+            let size = (compressed.len() as u64).to_le_bytes();
             socket.write_all(&size)?;
-            socket.write_all(&buf)?;
+            socket.write_all(&compressed)?;
 
             Ok(buf.len())
         }
@@ -47,7 +52,6 @@ pub mod messages {
             let mut size = [0u8; 8];
             socket.read_exact(&mut size)?;
             let size = u64::from_le_bytes(size);
-            dbg!(size);
 
             let max_message_size = std::env::vars()
                 .filter_map(|(k, v)| {
@@ -68,8 +72,13 @@ pub mod messages {
                 )
                 .into());
             }
-            let mut buf: Vec<u8> = vec![0u8; size as usize];
-            socket.read_exact(&mut buf)?;
+            let mut compressed: Vec<u8> = vec![0u8; size as usize];
+            socket.read_exact(&mut compressed)?;
+
+            use flate2::read::ZlibDecoder;
+            let mut decoder = ZlibDecoder::new(compressed.as_bytes());
+            let mut buf = Vec::new();
+            decoder.read_to_end(&mut buf)?;
 
             let message: Message = match rmp_serde::from_slice(&buf) {
                 Ok(m) => m,
@@ -233,9 +242,7 @@ pub mod server {
                 memory_segments,
                 iomem: iomem.clone(),
             });
-
-            let message_size = message.send(&mut socket).unwrap();
-            eprintln!("message_size: {} MiB", message_size / 1024 / 1024);
+            let _message_size = message.send(&mut socket).unwrap();
 
             let update_duration = chrono.elapsed();
             dbg!(update_duration);

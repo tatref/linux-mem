@@ -7,6 +7,7 @@ edition = "2024"
 [dependencies]
 snap = { path = "../.." }
 
+flate2.workspace = true
 humansize.workspace = true
 itertools.workspace = true
 procfs-core.workspace = true

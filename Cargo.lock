@@ -1057,6 +1057,7 @@ dependencies = [
  "egui-macroquad",
  "egui_extras",
  "fast_hilbert",
+ "flate2",
  "humansize",
  "image 0.25.10",
  "imageproc",

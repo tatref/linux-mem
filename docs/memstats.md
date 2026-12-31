@@ -121,16 +121,7 @@ Custom splitter
 ### Building
 Grab a precompiled portable build in the [releases](https://github.com/tatref/linux-mem/releases)
 
-Use rust stable 1.87+, or nightly
-
-Multiple hash functions can be used. Seems that `fxhash` is the fastest
-
-features :
-* `--features fxhash` (default)
-* `--features ahash`
-* `--features fnv`
-* `--features metrohash`
-* `--features std`
+Use rust nightly (required for feature(setgroups) https://github.com/rust-lang/rust/issues/90747)
 
 #### RHEL 6
 To compile for RHEL 6 (glibc 2.12), install nightly rust: `rustup install nightly-2024-03-10`, more recent compilers give errors...
@@ -150,7 +141,7 @@ Or if you don't need a portable binary
 cargo +nightly-2024-03-10 build --release --bin memstats
 ```
 
-#### REHL 7
+#### RHEL 7
 Via zigbuild
 ```
 arch=x86-64-v2

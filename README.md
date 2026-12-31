@@ -14,7 +14,7 @@ https://github.com/tatref/linux-mem
 ## [memstats](docs/memstats.md)
 
 Memory usage for groups of processes.
-Main target is Oracle databases
+Main target is Oracle databases. Should work for PostgreSQL with some work on shared memory
 
 ![Memory groups Venn diagram RSS USS](./assets/uss_rss.png#1)
 
