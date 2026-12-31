@@ -14,7 +14,7 @@
 
 use std::mem::MaybeUninit;
 
-use clap::{arg, value_parser, Command};
+use clap::{Command, arg, value_parser};
 use libc::{c_void, shmid_ds};
 use procfs::Current;
 

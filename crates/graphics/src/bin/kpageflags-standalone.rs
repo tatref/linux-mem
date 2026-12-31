@@ -11,7 +11,7 @@ use std::time::Duration;
 use itertools::Itertools;
 use macroquad::prelude::*;
 use procfs::process::{MMapPath, Pfn, Process};
-use procfs::{prelude::*, KPageFlags};
+use procfs::{KPageFlags, prelude::*};
 use procfs::{PhysicalMemoryMap, PhysicalPageFlags};
 
 fn get_process_pfns(process: &Process) -> Result<HashSet<Pfn>, Box<dyn std::error::Error>> {
@@ -252,20 +252,22 @@ async fn main() {
     );
     let (tx_image_input, rx_image_input): (SyncSender<ImageInput>, Receiver<ImageInput>) =
         mpsc::sync_channel(1);
-    let _update_image_thread = thread::spawn(move || loop {
-        if let Ok((default_img, memory_segments, iomem, order, r_flag, g_flag, b_flag)) =
-            rx_image_input.try_recv()
-        {
-            let img = gen_image(
-                default_img,
-                &memory_segments,
-                &iomem,
-                order,
-                r_flag,
-                g_flag,
-                b_flag,
-            );
-            tx_image.send(img).expect("Can't send image");
+    let _update_image_thread = thread::spawn(move || {
+        loop {
+            if let Ok((default_img, memory_segments, iomem, order, r_flag, g_flag, b_flag)) =
+                rx_image_input.try_recv()
+            {
+                let img = gen_image(
+                    default_img,
+                    &memory_segments,
+                    &iomem,
+                    order,
+                    r_flag,
+                    g_flag,
+                    b_flag,
+                );
+                tx_image.send(img).expect("Can't send image");
+            }
         }
     });
 

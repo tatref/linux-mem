@@ -30,7 +30,7 @@ Main target is Oracle databases
 ```
 
 
-## [kpageflags](src/bin/kpageflags-viewer.rs)
+## [kpageflags](crates/graphics/src/bin/kpageflags-viewer.rs)
 
 Live visual map of physical memory with client/server modes, flags list, processes
 
@@ -66,11 +66,11 @@ PS> .\kpageflags-viewer.exe client 192.168.0.1:10000
 Cross compiling to Windows (client only)
 ```
 cargo install cross  # requires podman/docker
-cross b --release --target x86_64-pc-windows-gnu --bin kpageflags-viewer
+cross b --release --target x86_64-pc-windows-gnu -p graphics --bin kpageflags-viewer
 ```
 
 
-## [processes2png](src/bin/processes2png.rs)
+## [processes2png](crates/graphics/src/bin/processes2png.rs)
 
 Visual map of processes memory
 

@@ -2,8 +2,8 @@
 // Uses /proc/iomem and /proc/kpageflags
 //
 
-use procfs::prelude::*;
 use procfs::PhysicalMemoryMap;
+use procfs::prelude::*;
 
 fn main() {
     let iomem: Vec<PhysicalMemoryMap> = procfs::iomem()

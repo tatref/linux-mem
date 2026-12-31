@@ -22,16 +22,16 @@ use itertools::Itertools;
 use log::warn;
 use log::{debug, error, info};
 use procfs::{
+    PhysicalPageFlags, Shm,
     prelude::*,
     process::{Pfn, Process},
-    PhysicalPageFlags, Shm,
 };
 use rayon::prelude::*;
 use rustc_hash::FxHasher;
 use snap::tmpfs::format_units_MiB;
 use snap::{
-    filters, get_process_info, get_smon_info, groups, LargePages, ProcessInfo, ShmsMetadata,
-    SmonInfo,
+    LargePages, ProcessInfo, ShmsMetadata, SmonInfo, filters, get_process_info, get_smon_info,
+    groups,
 };
 use tabled::Tabled;
 

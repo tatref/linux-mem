@@ -4,17 +4,18 @@ use std::{
     hash::BuildHasherDefault,
 };
 
-use anyhow::{bail, Context};
+use anyhow::{Context, bail};
 use indicatif::ProgressBar;
 use log::{debug, warn};
-use procfs::{process::Pfn, Shm};
+use procfs::{Shm, process::Pfn};
 use rayon::prelude::*;
 
 use crate::{
+    FxHasher, ProcessGroupInfo, ProcessInfo,
     filters::{self, Filter},
-    get_processes_group_info, FxHasher, ProcessGroupInfo, ProcessInfo,
+    get_processes_group_info,
 };
-use crate::{process_tree::ProcessTree, ShmsMetadata};
+use crate::{ShmsMetadata, process_tree::ProcessTree};
 
 pub trait ProcessSplitter<'a> {
     fn name(&self) -> String;

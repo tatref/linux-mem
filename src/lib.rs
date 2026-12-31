@@ -12,17 +12,16 @@ use itertools::Itertools;
 
 #[cfg(unix)]
 use procfs::{
-    page_size,
+    Shm, page_size,
     process::{MMapPath, Process},
     process::{MemoryMap, PageInfo},
-    Shm,
 };
 use rustc_hash::FxHasher;
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
 
 use procfs_core::{
-    process::Pfn, ExplicitSystemInfo, PhysicalMemoryMap, PhysicalPageFlags, WithSystemInfo,
+    ExplicitSystemInfo, PhysicalMemoryMap, PhysicalPageFlags, WithSystemInfo, process::Pfn,
 };
 
 use rayon::prelude::ParallelExtend;
@@ -164,7 +163,7 @@ pub fn compute_compound_pages(data: &[PhysicalPageFlags]) -> [u64; FLAG_NAMES.le
     let mut counters = [0u64; FLAG_NAMES.len() + 1];
 
     #[allow(unused_variables)]
-    let mut merged_compound_pages = 0;
+    let mut _merged_compound_pages = 0;
     let mut iter = data.iter().peekable();
     while let Some(&flags) = iter.next() {
         if flags.contains(PhysicalPageFlags::COMPOUND_HEAD) {
@@ -180,7 +179,7 @@ pub fn compute_compound_pages(data: &[PhysicalPageFlags]) -> [u64; FLAG_NAMES.le
             for &flags in
                 iter.take_while_ref(|flags| flags.contains(PhysicalPageFlags::COMPOUND_TAIL))
             {
-                merged_compound_pages += 1;
+                _merged_compound_pages += 1;
                 let mut tail_flags = flags;
                 tail_flags.insert(head_flags & !PhysicalPageFlags::COMPOUND_HEAD);
 

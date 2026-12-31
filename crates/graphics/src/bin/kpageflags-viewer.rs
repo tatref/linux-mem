@@ -14,7 +14,7 @@ pub mod messages {
         path::PathBuf,
     };
 
-    use procfs_core::{process::Pfn, PhysicalMemoryMap, PhysicalPageFlags};
+    use procfs_core::{PhysicalMemoryMap, PhysicalPageFlags, process::Pfn};
     use serde::{Deserialize, Serialize};
 
     #[derive(Serialize, Deserialize)]
@@ -257,13 +257,13 @@ mod client {
     use itertools::Itertools;
     use macroquad::{
         color::*,
-        input::{is_key_pressed, mouse_position, mouse_wheel, KeyCode},
+        input::{KeyCode, is_key_pressed, mouse_position, mouse_wheel},
         math::Vec2,
         miniquad::FilterMode,
-        texture::{draw_texture_ex, DrawTextureParams, Image, Texture2D},
+        texture::{DrawTextureParams, Image, Texture2D, draw_texture_ex},
         window::{clear_background, next_frame},
     };
-    use procfs_core::{process::Pfn, PhysicalMemoryMap, PhysicalPageFlags};
+    use procfs_core::{PhysicalMemoryMap, PhysicalPageFlags, process::Pfn};
     use snap::compute_compound_pages;
 
     use crate::{Message, ProcessInfo, UpdateMessage};
@@ -344,9 +344,11 @@ mod client {
             TcpStream::connect_timeout(&remote, std::time::Duration::from_secs(5)).unwrap();
         let (tx, rx) = std::sync::mpsc::sync_channel(1);
 
-        let socket_thread = thread::spawn(move || loop {
-            let message = Message::recv(&mut socket).unwrap();
-            tx.try_send(message).unwrap();
+        let socket_thread = thread::spawn(move || {
+            loop {
+                let message = Message::recv(&mut socket).unwrap();
+                tx.try_send(message).unwrap();
+            }
         });
 
         let mut default_img: Option<Image> = None;
@@ -761,9 +763,9 @@ client  (Windows/Linux): {exe} client <remote client>"
             let remote: SocketAddr = remote.parse().expect("Remote address");
             client::client(remote);
         }
+        #[cfg(unix)]
         [_, "server", socket] => {
             let port: SocketAddr = socket.parse().expect("Local socket");
-            #[cfg(unix)]
             server::server(port);
         }
         [me] => {

@@ -2,8 +2,8 @@
 #![allow(unused_imports)]
 
 use flate2::read::GzDecoder;
-use procfs::process::{MMapPath, Process};
 use procfs::Shm;
+use procfs::process::{MMapPath, Process};
 use std::collections::HashSet;
 use std::fs::File;
 use std::path::PathBuf;

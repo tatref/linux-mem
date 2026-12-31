@@ -1,7 +1,7 @@
 use ab_glyph::{FontRef, PxScale};
 use colorgrad::Gradient;
 use image::{ImageBuffer, Rgb, RgbImage};
-use procfs::{process::Pfn, PhysicalMemoryMap, WithCurrentSystemInfo};
+use procfs::{PhysicalMemoryMap, WithCurrentSystemInfo, process::Pfn};
 
 fn main() {
     let page_size = procfs::page_size();
@@ -62,7 +62,7 @@ fn main() {
 
             let color = grad
                 .at(segment_index as f32 / segments_count as f32)
-                .to_linear_rgba_u8();
+                .to_rgba8();
             let pixel = Rgb([color[0], color[1], color[2]]);
 
             img.put_pixel(x as u32, y as u32, pixel);
@@ -70,7 +70,7 @@ fn main() {
     }
 
     let font = FontRef::try_from_slice(include_bytes!(
-        "../../fonts/dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf"
+        "../../../../fonts/dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf"
     ))
     .unwrap();
     //let scale = Scale::uniform(30.);
@@ -85,7 +85,7 @@ fn main() {
 
         let grad_color = grad
             .at(segment_index as f32 / segments_count as f32)
-            .to_linear_rgba_u8();
+            .to_rgba8();
         let color = Rgb([grad_color[0], grad_color[1], grad_color[2]]);
 
         imageproc::drawing::draw_filled_ellipse_mut(
